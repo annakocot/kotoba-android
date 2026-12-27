@@ -1,19 +1,68 @@
 apply plugin: 'com.android.application'
 
+def signingProperties = new Properties()
+def signingPropertiesFile = rootProject.file('release-signing.properties')
+if (signingPropertiesFile.exists()) {
+    signingPropertiesFile.withInputStream { signingProperties.load(it) }
+}
+
 android {
-    compileSdkVersion 23
-    buildToolsVersion "23.0.2"
+    namespace = 'ee.yutani.kotoba'
+    compileSdk = 36
 
     defaultConfig {
-        applicationId "ee.yutani.kotoba"
-        minSdkVersion 19
-        targetSdkVersion 23
+        applicationId = 'ee.yutani.kotoba'
+        minSdk = 19
+        targetSdk = 36
+        versionCode = 5
+        versionName = '2.11'
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    // Keep the large, randomly accessed dictionary files uncompressed.
+    androidResources {
+        noCompress += 'kdb'
+    }
+
+    signingConfigs {
+        if (signingPropertiesFile.exists()) {
+            localRelease {
+                storeFile = rootProject.file(signingProperties.getProperty('storeFile'))
+                storePassword = signingProperties.getProperty('storePassword')
+                keyAlias = signingProperties.getProperty('keyAlias')
+                keyPassword = signingProperties.getProperty('keyPassword')
+            }
+        }
     }
 
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.txt'
+            minifyEnabled = false
+            if (signingPropertiesFile.exists()) {
+                signingConfig = signingConfigs.localRelease
+            }
         }
     }
 }
+
+def requiredAssets = [
+    'kotoba-base_e.kdb', 'kotoba-base_f.kdb', 'kotoba-base_k.kdb',
+    'kotoba-category.kdb', 'kotoba-migrate-v3.kdb',
+    'kotoba-sentence.kdb', 'kotoba-word.kdb'
+]
+def verifyDictionaryAssets = tasks.register('verifyDictionaryAssets') {
+    doLast {
+        def missing = requiredAssets.findAll {
+            def asset = file("src/main/assets/${it}")
+            !asset.isFile() || asset.length() == 0
+        }
+        if (!missing.isEmpty()) {
+            throw new GradleException("Missing dictionary assets: ${missing.join(', ')}. See README.md.")
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn(verifyDictionaryAssets) }

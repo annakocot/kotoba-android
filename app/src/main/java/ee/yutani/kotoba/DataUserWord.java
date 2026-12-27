@@ -355,7 +355,7 @@ public class DataUserWord
 
         } catch (IOException ex) {
             // Error
-            Log.e("DataUserWord::TableUpdateV3", "IO error", ex);
+            Log.e("UserWord:TableUpdateV3", "IO error", ex);
         }
     }
 

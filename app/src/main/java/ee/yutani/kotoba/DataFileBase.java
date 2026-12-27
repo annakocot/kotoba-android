@@ -121,7 +121,7 @@ public class DataFileBase
             InputStream fs = context.getAssets().open("kotoba-base_" + fn + ".kdb", AssetManager.ACCESS_RANDOM);
             m_ds = new DataStream(fs, false);
         } catch (IOException ex) {
-            Log.e("DataFileBase::DataFileBase", "Asset opening: IO error", ex);
+            Log.e("DataFileBase", "Asset opening: IO error", ex);
             return;
         }
 
@@ -138,7 +138,7 @@ public class DataFileBase
             CacheGenerate(0, m_entry_num, CACHE_INITIAL_ROUNDS);
 
         } catch (IOException ex) {
-            Log.e("DataFileBase::DataFileBase", "Asset reading: IO error", ex);
+            Log.e("DataFileBase", "Asset reading: IO error", ex);
             return;
         }
     }

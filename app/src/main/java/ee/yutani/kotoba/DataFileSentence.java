@@ -75,7 +75,7 @@ public class DataFileSentence
             InputStream fs = context.getAssets().open("kotoba-sentence.kdb", AssetManager.ACCESS_RANDOM);
             m_ds = new DataStream(fs, false);
         } catch (IOException ex) {
-            Log.e("DataFileSentence::DataFileSentence", "Asset opening: IO error", ex);
+            Log.e("DataFileSentence", "Asset opening: IO error", ex);
             return;
         }
 
@@ -89,7 +89,7 @@ public class DataFileSentence
             m_offset_data = m_offset_index + (4 * (m_entry_num + 1));
 
         } catch (IOException ex) {
-            Log.e("DataFileSentence::DataFileSentence", "Asset reading: IO error", ex);
+            Log.e("DataFileSentence", "Asset reading: IO error", ex);
             return;
         }
     }
@@ -132,7 +132,7 @@ public class DataFileSentence
             return new SentenceInfo(id, text_jp, text_en);
 
         } catch (IOException ex) {
-            Log.e("DataFileSentence::InfoEntry", "IO error", ex);
+            Log.e("Sentence:InfoEntry", "IO error", ex);
             return null;
         }
     }

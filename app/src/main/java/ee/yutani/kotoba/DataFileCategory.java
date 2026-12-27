@@ -67,7 +67,7 @@ public class DataFileCategory
                 m_ds.Seek(m_words_offset + (4 * offset));
                 return m_ds.ReadIntArray(num);
             } catch (IOException ex) {
-                Log.e("DataFileCategory::CategoryInfo::WordsArray", "IO error", ex);
+                Log.e("CategoryInfo:WordsArray", "IO error", ex);
                 return null;
             }
         }
@@ -93,7 +93,7 @@ public class DataFileCategory
             InputStream fs = context.getAssets().open("kotoba-category.kdb", AssetManager.ACCESS_RANDOM);
             m_ds = new DataStream(fs, true);
         } catch (IOException ex) {
-            Log.e("DataFileCategory::DataFileCategory", "Asset opening: IO error", ex);
+            Log.e("DataFileCategory", "Asset opening: IO error", ex);
             return;
         }
 
@@ -124,7 +124,7 @@ public class DataFileCategory
             }
 
         } catch (IOException ex) {
-            Log.e("DataFileCategory::DataFileCategory", "Asset reading: IO error", ex);
+            Log.e("DataFileCategory", "Asset reading: IO error", ex);
             return;
         }
     }

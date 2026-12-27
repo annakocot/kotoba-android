@@ -4,6 +4,10 @@
 /.idea
 .DS_Store
 /app/build
+/build
+/dist
+/.signing
+/release-signing.properties
 
 # Assets
 /app/src/main/assets

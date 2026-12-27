@@ -25,6 +25,8 @@ package ee.yutani.kotoba;
 import android.app.ActionBar;
 import android.app.ProgressDialog;
 import android.os.Bundle;
+import android.os.Build;
+import android.graphics.Insets;
 import android.app.Activity;
 import android.app.Fragment;
 import android.app.FragmentManager;
@@ -33,6 +35,8 @@ import android.content.Context;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.SearchView;
 
@@ -80,6 +84,31 @@ public class MainActivity extends Activity implements
         // Main view
         setContentView(R.layout.activity_main);
 
+        // The framework includes the action bar in the content's window insets.
+        // Apply them here so legacy fragments avoid the bar, cutouts and keyboard.
+        if (Build.VERSION.SDK_INT >= 35) {
+            // Keep the Holo action bar below system bars and use dark system
+            // icons against the window's light background.
+            getWindow().getDecorView().setOnApplyWindowInsetsListener((view, insets) -> {
+                Insets bars = insets.getInsets(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return insets.inset(bars.left, bars.top, bars.right, bars.bottom);
+            });
+            int lightBars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            getWindow().getInsetsController().setSystemBarsAppearance(lightBars, lightBars);
+
+            View content = findViewById(android.R.id.content);
+            content.setOnApplyWindowInsetsListener((view, insets) -> {
+                Insets safe = insets.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+                return WindowInsets.CONSUMED;
+            });
+            content.requestApplyInsets();
+        }
+
         // Actionbar
         /*
         final ActionBar abar = getActionBar();
@@ -119,8 +148,9 @@ public class MainActivity extends Activity implements
         */
         m_state_disable = false;
 
-        // First time initialization
-        if (m_state_initialize)
+        // Android can recreate the activity while the database is still loading,
+        // before there is a fragment to restore.
+        if (m_state_initialize || getFragmentManager().findFragmentById(R.id.container) == null)
             StateSection(m_state_section);
     }
 

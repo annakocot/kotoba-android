@@ -130,7 +130,7 @@ public class DataFileWord
             InputStream fs = context.getAssets().open("kotoba-word.kdb", AssetManager.ACCESS_RANDOM);
             m_ds = new DataStream(fs, false);
         } catch (IOException ex) {
-            Log.e("DataFileWord::DataFileWord", "Asset opening: IO error", ex);
+            Log.e("DataFileWord", "Asset opening: IO error", ex);
             return;
         }
 
@@ -152,7 +152,7 @@ public class DataFileWord
             m_offset_ident = m_offset_data + m_index[m_entry_num];
 
         } catch (IOException ex) {
-            Log.e("DataFileWord::DataFileWord", "Asset reading: IO error", ex);
+            Log.e("DataFileWord", "Asset reading: IO error", ex);
             return;
         }
     }
@@ -262,7 +262,7 @@ public class DataFileWord
             return dst;
 
         } catch (IOException ex) {
-            Log.e("DataFileWord::IdentArray", "IO error", ex);
+            Log.e("Word:IdentArray", "IO error", ex);
             return null;
         }
     }
